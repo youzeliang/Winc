@@ -94,6 +94,8 @@ fn delete_key_trashes_the_selection_and_a_selected_folder_covers_its_children() 
 
 #[test]
 fn cut_and_paste_in_the_tree_moves_the_selection_once() {
+    use winc_keymap::{Context, KeyCode, Mods, Stroke};
+
     let dir = sample_folder("tree-multi-cut");
     std::fs::create_dir_all(dir.join("lib")).unwrap();
     let mut app = app_with(&dir, false);
@@ -105,7 +107,12 @@ fn cut_and_paste_in_the_tree_moves_the_selection_once() {
     click_row_with(&mut app, a, ModifiersState::empty());
     click_row_with(&mut app, short, command_modifiers());
     app.focus = Focus::Tree;
-    app.run_action(winc_keymap::Action::Cut);
+    let cut = Stroke {
+        key: KeyCode::Char('x'),
+        mods: Mods::from_winit(command_modifiers()),
+    };
+    assert_eq!(MenuCommand::Cut.shortcut(Context::Tree), Some(cut));
+    assert!(app.on_shortcut(cut));
     assert_eq!(
         *app.link.shared.cut_files.borrow(),
         [root.join("a.txt"), root.join("short.rs")]
